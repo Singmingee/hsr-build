@@ -101,22 +101,22 @@
     return null;
   }
 
-  function partyBlock(c, tier, compact) {
+  function partyBlock(c, tier, showTag) {
     var p = c.party[tier];
     var members = p.m.map(function (nm, i) {
       return '<span class="member' + (i === 0 ? " main" : "") + '">' + nm + "</span>";
     }).join("");
     return '<div class="block"><h3><span class="ico">◆</span>파티 세팅' +
-      (compact ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
+      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
       '<div class="party">' + members + "</div>" +
       '<p class="note">' + p.note + "</p></div>";
   }
 
-  function lcBlock(c, tier, compact) {
+  function lcBlock(c, tier, showTag) {
     var x = c.lc[tier];
     var alts = (x.a || []).map(function (a) { return '<span class="c">' + a + "</span>"; }).join("");
     return '<div class="block"><h3><span class="ico">◈</span>광추 세팅' +
-      (compact ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
+      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
       '<div class="row"><div class="k">추천</div><div class="v">' + x.n +
       '<span class="sub-tag ' + (x.r.charAt(0) === "5" ? "s5" : x.r.charAt(0) === "4" ? "s4" : "s3") + '">' + x.r + " · " + x.s + "</span>" +
       "<small>" + x.w + "</small></div></div>" +
@@ -124,14 +124,14 @@
       "</div>";
   }
 
-  function relBlock(c, tier, compact) {
+  function relBlock(c, tier, showTag) {
     var r = c.rel[tier];
     var main = r.main.map(function (m, i) {
       return "<span>" + ["몸통", "다리", "구체", "매듭"][i] + " · " + m + "</span>";
     }).join('<span style="color:#4a4560"> | </span>');
     var tgts = r.tgt.map(function (t) { return '<span class="t">' + t + "</span>"; }).join("");
     return '<div class="block"><h3><span class="ico">✦</span>유물 세팅' +
-      (compact ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
+      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
       '<div class="row"><div class="k">터널 유물</div><div class="v">' + r.set + "</div></div>" +
       '<div class="row"><div class="k">차원 장신구</div><div class="v">' + r.planar + "</div></div>" +
       '<div class="row"><div class="k">주옵션</div><div class="v" style="font-size:.8rem;color:#c9c3de">' + main + "</div></div>" +
@@ -149,13 +149,15 @@
       body.innerHTML = TIERS.map(function (t) {
         return '<div class="col">' +
           '<div class="tier-head"><span class="tag ' + t + '">' + TIER_LABEL[t] + "</span></div>" +
-          partyBlock(c, t, true) + lcBlock(c, t, true) + relBlock(c, t, true) +
+          partyBlock(c, t) + lcBlock(c, t) + relBlock(c, t) +
           "</div>";
       }).join("");
+      $$("#mTiers button").forEach(function (x) { x.classList.remove("on"); });
     } else {
       body.classList.remove("compare");
       var t = state.tier;
       body.innerHTML = partyBlock(c, t) + lcBlock(c, t) + relBlock(c, t);
+      $$("#mTiers button").forEach(function (x) { x.classList.toggle("on", x.dataset.tier === t); });
     }
     $("#mTiers").style.opacity = state.compare ? ".45" : "1";
     $("#mTiers").style.pointerEvents = state.compare ? "none" : "auto";
@@ -172,6 +174,9 @@
     $("#mHead").style.background = "radial-gradient(120% 100% at 0% 0%," +
       hexA(EL_COLOR[c.el], 0.22) + " 0%,transparent 62%)";
     $("#mTip").innerHTML = "<b>운용 팁</b>" + c.tip;
+    $$("#mTiers button").forEach(function (x) {
+      x.classList.toggle("on", x.dataset.tier === state.tier);
+    });
     var m = $("#modal");
     m.hidden = false;
     document.body.style.overflow = "hidden";
