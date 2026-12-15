@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060d">
+<meta name="description" content="붕괴: 스타레일 캐릭터별 파티·광추·유물 세팅을 가성비 / 준종결 / 종결 3단계로 정리한 가이드.">
+<title>붕괴: 스타레일 세팅 가이드 · 가성비 / 준종결 / 종결</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='78' font-size='80'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <h1>붕괴: 스타레일 <span class="thin">세팅 가이드</span></h1>
+        <p class="brand-sub">파티 · 광추 · 유물을 <b>가성비 / 준종결 / 종결</b> 3단계로</p>
+      </div>
+    </div>
+    <div class="head-meta">
+      <span class="pill" id="metaCount">불러오는 중…</span>
+      <span class="pill ghost">기준 3.8~4.x 메타</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="검색과 필터">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="q" type="search" placeholder="캐릭터 이름 검색 (예: 아케론, 반디, 火…)" autocomplete="off" spellcheck="false" aria-label="캐릭터 검색">
+      <kbd>/</kbd>
+    </div>
+    <div class="filters">
+      <div class="filter-row" id="elFilter" role="group" aria-label="속성 필터"></div>
+      <div class="filter-row" id="pathFilter" role="group" aria-label="운명의 길 필터"></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <p class="result-line"><span id="resultCount">0</span>명 표시 중</p>
+    <div class="view-toggle" role="group" aria-label="보기 방식">
+      <button class="vt on" data-view="tier" type="button">단계별 보기</button>
+      <button class="vt" data-view="all" type="button">3단계 비교</button>
+    </div>
+  </section>
+
+  <section id="grid" class="grid" aria-live="polite"></section>
+
+  <section id="empty" class="empty" hidden>
+    <p>조건에 맞는 캐릭터가 없습니다.</p>
+    <button type="button" class="link-btn" id="resetBtn">필터 초기화</button>
+  </section>
+
+  <section class="legend">
+    <h2>이 사이트 읽는 법</h2>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="tag low">가성비</span><p>4★·무료 캐릭터와 쉽게 얻는 광추·유물로 맞추는 최소 투자 세팅. 시작 단계에 그대로 씁니다.</p></div>
+      <div class="legend-item"><span class="tag mid">준종결</span><p>상시·상점 5★나 4★ S5, 그리고 주력 4세트로 마무리하는 중간 단계. 대부분의 콘텐츠가 여기서 완성됩니다.</p></div>
+      <div class="legend-item"><span class="tag top">종결</span><p>전용 광추와 최적 4세트·차원 장신구, 목표 스탯까지 맞춘 최종형. 성혼(돌파) 없이 E0 기준입니다.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>광추·유물·캐릭터 명칭은 게임 내 한국어 표기를 따랐습니다. 세팅은 E0 기준 권장값이며, 성혼·전용 광추 보유 상황에 따라 달라질 수 있습니다.</p>
+  <p class="tiny">비공식 팬메이드 정리 · HoYoverse와 무관합니다.</p>
+</footer>
+
+<!-- 상세 패널 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <button class="modal-close" id="mClose" type="button" aria-label="닫기">✕</button>
+
+    <div class="m-head" id="mHead">
+      <div class="m-title">
+        <h2 id="mName">—</h2>
+        <div class="badges" id="mBadges"></div>
+      </div>
+      <p class="m-line" id="mLine"></p>
+    </div>
+
+    <div class="m-controls">
+      <div class="seg" role="tablist" aria-label="투자 단계" id="mTiers">
+        <button role="tab" data-tier="low" class="on" type="button">가성비</button>
+        <button role="tab" data-tier="mid" type="button">준종결</button>
+        <button role="tab" data-tier="top" type="button">종결</button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="mCompare">
+        <span>3단계 한눈에</span>
+      </label>
+    </div>
+
+    <div class="m-body" id="mBody"></div>
+
+    <div class="m-tip" id="mTip"></div>
+  </div>
+</div>
+
+<script src="data/characters.js"></script>
+<script src="data/chars-2.js"></script>
+<script src="data/chars-3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
