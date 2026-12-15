@@ -167,6 +167,8 @@
     var c = findChar(id);
     if (!c) return;
     state.open = c;
+    state.compare = state.view === "all";
+    $("#mCompare").checked = state.compare;
     $("#mName").textContent = c.nm;
     $("#mBadges").innerHTML = badge(c);
     $("#mLine").textContent = c.line;
@@ -216,7 +218,9 @@
       b.addEventListener("click", function () {
         state.view = b.dataset.view;
         $$(".vt").forEach(function (x) { x.classList.toggle("on", x === b); });
-        if (state.open) { state.compare = state.view === "all"; $("#mCompare").checked = state.compare; renderBody(); }
+        state.compare = state.view === "all";
+        $("#mCompare").checked = state.compare;
+        if (state.open) renderBody();
       });
     });
     $$("#mTiers button").forEach(function (b) {
@@ -228,6 +232,8 @@
     });
     $("#mCompare").addEventListener("change", function (e) {
       state.compare = e.target.checked;
+      state.view = state.compare ? "all" : "tier";
+      $$(".vt").forEach(function (x) { x.classList.toggle("on", x.dataset.view === state.view); });
       renderBody();
     });
     $("#mClose").addEventListener("click", closeDetail);
