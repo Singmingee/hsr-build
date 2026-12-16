@@ -172,7 +172,8 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
 .chip b{font-size:.68rem;font-weight:800;color:var(--gold);margin-left:2px}
 .chip.on b{color:#0b0912}
 .card.is-up{border-style:dashed;border-color:rgba(255,158,196,.35)}
-.card.is-up .card-top{padding-right:46px}
+.card.is-up .card-top{padding-right:52px}
+.card.is-up .ver{display:none}
 .card.is-up::after{background:linear-gradient(180deg,#ff9ec4,#8b7bff);opacity:.9}
 .up-flag{
   position:absolute;top:0;right:0;font-size:.64rem;font-weight:800;letter-spacing:.04em;
@@ -306,7 +307,7 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
   .card-foot{font-size:.7rem}
   .card .line{-webkit-line-clamp:2;font-size:.78rem}
   .card .ver{font-size:.6rem;padding:0 4px}
-  .card.is-up .card-top{padding-right:40px}
+  .card.is-up .card-top{padding-right:46px}
   .up-flag{font-size:.58rem;padding:3px 7px}
   .teased{padding:16px;border-radius:16px}
   .toolbar{flex-direction:column;align-items:stretch;gap:8px}
