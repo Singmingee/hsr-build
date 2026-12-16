@@ -220,7 +220,7 @@
     }).join("");
 
     var tbl = rows
-      '<tr><th class="c-pt">돌파</th><th>효과 · 의미</th><th class="c-st">체감</th></tr></thead><tbody>' + rows + "</tbody></table>"
+      ? '<table class="tbl eido-tbl"><thead><tr><th class="c-pt">돌파</th><th>효과 · 의미</th><th class="c-st">체감</th></tr></thead><tbody>' + rows + "</tbody></table>"
       : '<p class="none-note">출시 후 성혼 효과가 공개되면 이 표에 1·2·6돌 효율을 채웁니다.</p>';
 
     return '<section class="sec">' + secHead("◆", "돌파 · 전광 효율", e.src === "미공개" ? "출시 전" : "가성비 → 어디까지") +
