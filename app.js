@@ -3,6 +3,8 @@
   "use strict";
 
   var CHARS = (window.HSR_CHARS || []).slice();
+  var EIDO = window.HSR_EIDO || {};
+  var IC = window.HSR_ICONS || { c: {}, l: {}, r: {} };
   var EL_COLOR = {
     "물리": "#dfe0e8", "화염": "#ff7a4d", "얼음": "#7fd0ff", "번개": "#b98bff",
     "바람": "#4fe0b0", "양자": "#7b6bff", "허수": "#f4d96b"
@@ -11,13 +13,75 @@
   var PATH_ORDER = ["파멸", "수렵", "지식", "화합", "공허", "보존", "풍요", "기억", "환락", "종말"];
   var TIER_LABEL = { low: "가성비", mid: "준종결", top: "종결" };
   var TIERS = ["low", "mid", "top"];
+  var SLOT = ["몸통", "다리", "구체", "매듭"];
 
   var state = { q: "", el: null, path: null, st: null, view: "tier", open: null, tier: "top", compare: false };
 
-  function isUp(c) { return !!c.up; }
-
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function isUp(c) { return !!c.up; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m];
+    });
+  }
+
+  /* ── 아이콘 ── */
+  var FB = { c: "✦", l: "◈", r: "❖" };
+
+  function normName(n) {
+    return String(n || "")
+      .replace(/\s*\(예상\)/g, "")
+      .replace(/\([^)]*\)/g, "")
+      .replace(/\bS\d\b/g, "")
+      .replace(/\s*또는.*$/, "")
+      .replace(/\s*(4|2)\s*$/, "")
+      .trim();
+  }
+
+  function iconSrc(kind, name) {
+    var map = IC[kind] || {};
+    var direct = String(name || "").trim();
+    if (map[direct]) return map[direct];
+    var base = normName(direct);
+    if (map[base]) return map[base];
+    // "세트 2 + 세트 2" 처럼 조합 표기 → 조각별로 다시 시도
+    var parts = direct.split("+");
+    for (var i = 0; i < parts.length; i++) {
+      var p = normName(parts[i]);
+      if (map[p]) return map[p];
+    }
+    return null;
+  }
+
+  function iconHtml(kind, name, cls) {
+    var src = iconSrc(kind, name);
+    var f = '<span class="ic-fb ' + (cls || "") + '">' + FB[kind] + "</span>";
+    if (!src) return f;
+    return '<img class="ic ' + (cls || "") + '" src="' + src + '" alt="" loading="lazy" decoding="async" ' +
+      'onerror="this.outerHTML=\'<span class=&quot;ic-fb ' + (cls || "") + '&quot;>' + FB[kind] + '</span>\'">';
+  }
+
+  /* 세트 이름에서 조각 아이콘(최대 2개) */
+  function setIcons(name) {
+    var parts = String(name || "").split("+").slice(0, 2);
+    var out = "";
+    parts.forEach(function (p) {
+      var tested = normName(p);
+      var src = IC.r[tested];
+      if (src) out += '<img class="ic i-set" src="' + src + '" alt="" loading="lazy" decoding="async" ' +
+        'onerror="this.outerHTML=\'<span class=&quot;ic-fb i-set&quot;>❖</span>\'">';
+      else out += '<span class="ic-fb i-set">❖</span>';
+    });
+    return out;
+  }
+
+  function charIcon(name, cls) {
+    var src = IC.c[String(name || "").trim()];
+    if (!src) return '<span class="ic-fb ' + (cls || "") + '">✦</span>';
+    return '<img class="ic ' + (cls || "") + '" src="' + src + '" alt="" loading="lazy" decoding="async" ' +
+      'onerror="this.outerHTML=\'<span class=&quot;ic-fb ' + (cls || "") + '&quot;>✦</span>\'">';
+  }
 
   /* ── 필터 칩 ── */
   function buildFilters() {
@@ -85,13 +149,15 @@
   function cardHtml(c, i) {
     var col = EL_COLOR[c.el] || "#fff";
     return '<button class="card' + (isUp(c) ? " is-up" : "") + '" type="button" data-id="' + c.id + '" style="--elc:' + col + ';animation-delay:' + Math.min(i * 22, 260) + 'ms">' +
-      (isUp(c) ? '<span class="up-flag">' + c.up + "</span>" : "") +
-      '<div class="card-top"><h3>' + c.nm + ' <span class="rar">' + stars(c.rar) + "</span></h3>" +
-      (c.ver ? '<span class="ver">' + c.ver + "</span>" : "") + "</div>" +
-      '<div class="badges"><span class="badge el"><span class="dot"></span>' + c.el + "</span>" +
-      '<span class="badge">' + c.path + "</span></div>" +
-      '<p class="line">' + c.line + "</p>" +
-      '<div class="card-foot"><span>' + c.role + "</span><span><b>3</b>단계 세팅</span></div>" +
+      (isUp(c) ? '<span class="up-flag">' + esc(c.up) + "</span>" : "") +
+      '<div class="card-top">' +
+      '<div class="card-ava">' + charIcon(c.nm, "i-ava") + "</div>" +
+      '<div class="card-title"><h3>' + esc(c.nm) + ' <span class="rar">' + stars(c.rar) + "</span></h3>" +
+      '<div class="badges"><span class="badge el"><span class="dot"></span>' + esc(c.el) + "</span>" +
+      '<span class="badge">' + esc(c.path) + "</span></div></div>" +
+      (c.ver ? '<span class="ver">' + esc(c.ver) + "</span>" : "") + "</div>" +
+      '<p class="line">' + esc(c.line) + "</p>" +
+      '<div class="card-foot"><span>' + esc(c.role) + "</span><span><b>3</b>단계 세팅</span></div>" +
       "</button>";
   }
 
@@ -106,14 +172,14 @@
     });
   }
 
-  /* ── 상세 ── */
+  /* ── 상세 공통 ── */
   function badge(c) {
     var col = EL_COLOR[c.el] || "#fff";
-    return '<span class="badge el" style="--elc:' + col + '"><span class="dot"></span>' + c.el + "</span>" +
-      '<span class="badge">' + c.path + "</span>" +
-      '<span class="badge">' + c.role + "</span>" +
+    return '<span class="badge el" style="--elc:' + col + '"><span class="dot"></span>' + esc(c.el) + "</span>" +
+      '<span class="badge">' + esc(c.path) + "</span>" +
+      '<span class="badge">' + esc(c.role) + "</span>" +
       '<span class="badge">' + stars(c.rar) + "</span>" +
-      (c.ver ? '<span class="badge ver-badge">' + c.ver + "</span>" : "") +
+      (c.ver ? '<span class="badge ver-badge">' + esc(c.ver) + "</span>" : "") +
       (isUp(c) ? '<span class="badge up-badge">출시 전 (예상 세팅)</span>' : "");
   }
 
@@ -122,43 +188,134 @@
     return null;
   }
 
-  function partyBlock(c, tier, showTag) {
-    var p = c.party[tier];
-    var members = p.m.map(function (nm, i) {
-      return '<span class="member' + (i === 0 ? " main" : "") + '">' + nm + "</span>";
-    }).join("");
-    return '<div class="block"><h3><span class="ico">◆</span>파티 세팅' +
-      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
-      '<div class="party">' + members + "</div>" +
-      '<p class="note">' + p.note + "</p></div>";
+  function tag(t, show) {
+    return show ? '<span class="tag ' + t + '">' + TIER_LABEL[t] + "</span>" : "";
   }
 
+  /* ── 섹션 머리 ── */
+  function secHead(ico, title, sub) {
+    return '<div class="sec-h"><span class="ico">' + ico + "</span><h3>" + title + "</h3>" +
+      (sub ? '<span class="sec-sub">' + sub + "</span>" : "") + "</div>";
+  }
+
+  /* ── 돌파 · 전광 효율 ── */
+  function eidoBlock(c) {
+    var e = EIDO[c.id];
+    if (!e) return "";
+    var cards = [
+      ["low", "가성비 추천선", e.v, e.vn],
+      ["mid", "여유 시 추천선", e.s, e.sn],
+      ["top", "그 이상 투자", e.h, e.hn]
+    ].map(function (x) {
+      return '<div class="ecard ' + x[0] + '"><span class="ec-k">' + x[1] + "</span>" +
+        '<span class="ec-r">' + esc(x[2]) + "</span><p>" + esc(x[3]) + "</p></div>";
+    }).join("");
+
+    var rows = (e.p || []).map(function (p) {
+      var a = p.a || 0;
+      var star = "";
+      for (var i = 1; i <= 3; i++) star += '<i class="' + (i <= a ? "on" : "") + '">★</i>';
+      return "<tr><td class=\"c-pt\"><b>" + esc(p.r) + "</b></td><td>" + esc(p.t) + "</td>" +
+        '<td class="c-st"><span class="stars-mini">' + star + "</span></td></tr>";
+    }).join("");
+
+    var tbl = rows
+      ? '<table class="tbl eido-tbl"><thead><tr><th>돌파</th><th>효과 · 의미</th><th class="c-st">체감</th></tr></thead><tbody>' + rows + "</tbody></table>"
+      : '<p class="none-note">출시 후 성혼 효과가 공개되면 이 표에 1·2·6돌 효율을 채웁니다.</p>';
+
+    return '<section class="sec">' + secHead("◆", "돌파 · 전광 효율", e.src === "미공개" ? "출시 전" : "가성비 → 어디까지") +
+      '<div class="ecards">' + cards + "</div>" + tbl + "</section>";
+  }
+
+  /* ── 광추 표 ── */
   function lcBlock(c, tier, showTag) {
     var x = c.lc[tier];
-    var alts = (x.a || []).map(function (a) { return '<span class="c">' + a + "</span>"; }).join("");
-    return '<div class="block"><h3><span class="ico">◈</span>광추 세팅' +
-      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
-      '<div class="row"><div class="k">추천</div><div class="v">' + x.n +
-      '<span class="sub-tag ' + (x.r.charAt(0) === "5" ? "s5" : x.r.charAt(0) === "4" ? "s4" : "s3") + '">' + x.r + " · " + x.s + "</span>" +
-      "<small>" + x.w + "</small></div></div>" +
-      (alts ? '<div class="row"><div class="k">대체</div><div class="v"><div class="chips">' + alts + "</div></div></div>" : "") +
-      "</div>";
+    var rk = x.r.charAt(0) === "5" ? "s5" : x.r.charAt(0) === "4" ? "s4" : "s3";
+    var rows = '<tr class="is-pick"><td class="c-ico">' + iconHtml("l", x.n) + "</td>" +
+      '<td class="c-name"><b>' + esc(x.n) + '</b><span class="pick">추천</span>' +
+      "<small>" + esc(x.w) + "</small></td>" +
+      '<td class="c-rank"><span class="sub-tag ' + rk + '">' + esc(x.r) + " · " + esc(x.s) + "</span></td></tr>";
+    (x.a || []).forEach(function (a) {
+      rows += '<tr><td class="c-ico">' + iconHtml("l", a) + "</td>" +
+        '<td class="c-name"><span class="alt">' + esc(a) + '</span><span class="pick alt-tag">대체</span></td>' +
+        '<td class="c-rank"></td></tr>';
+    });
+    return '<section class="sec">' + secHead("◈", "광추", showTag ? TIER_LABEL[tier] : "") +
+      '<table class="tbl lc-tbl"><thead><tr><th class="c-ico"></th><th>광추</th><th class="c-rank">등급</th></tr></thead>' +
+      "<tbody>" + rows + "</tbody></table></section>";
   }
 
+  /* ── 유물 표 ── */
   function relBlock(c, tier, showTag) {
     var r = c.rel[tier];
-    var main = r.main.map(function (m, i) {
-      return "<span>" + ["몸통", "다리", "구체", "매듭"][i] + " · " + m + "</span>";
-    }).join('<span style="color:#4a4560"> | </span>');
-    var tgts = r.tgt.map(function (t) { return '<span class="t">' + t + "</span>"; }).join("");
-    return '<div class="block"><h3><span class="ico">✦</span>유물 세팅' +
-      (showTag ? '<span class="tag ' + tier + '">' + TIER_LABEL[tier] + "</span>" : "") + "</h3>" +
-      '<div class="row"><div class="k">터널 유물</div><div class="v">' + r.set + "</div></div>" +
-      '<div class="row"><div class="k">차원 장신구</div><div class="v">' + r.planar + "</div></div>" +
-      '<div class="row"><div class="k">주옵션</div><div class="v" style="font-size:.8rem;color:#c9c3de">' + main + "</div></div>" +
-      '<div class="row"><div class="k">부옵션</div><div class="v" style="font-size:.82rem">' + r.subs + "</div></div>" +
-      '<div class="row"><div class="k">목표 스탯</div><div class="v"><div class="tgts">' + tgts + "</div></div></div>" +
-      "</div>";
+    var mains = r.main.map(function (m, i) {
+      return "<td>" + esc(m) + "</td>";
+    }).join("");
+    var tgts = r.tgt.map(function (t) { return '<span class="t">' + esc(t) + "</span>"; }).join("");
+    return '<section class="sec">' + secHead("✦", "유물 · 장신구", showTag ? TIER_LABEL[tier] : "") +
+      '<table class="tbl rel-tbl"><tbody>' +
+      '<tr><th class="c-k">터널 유물</th><td class="c-set">' + setIcons(r.set) + "<span>" + esc(r.set) + "</span></td></tr>" +
+      '<tr><th class="c-k">차원 장신구</th><td class="c-set">' + setIcons(r.planar) + "<span>" + esc(r.planar) + "</span></td></tr>" +
+      "</tbody></table>" +
+      '<div class="tbl-cap">주옵션</div>' +
+      '<table class="tbl main-tbl"><thead><tr><th>몸통</th><th>다리</th><th>구체</th><th>매듭</th></tr></thead>' +
+      "<tbody><tr>" + mains + "</tr></tbody></table>" +
+      '<div class="kv"><span class="kv-k">부옵션</span><span class="kv-v">' + esc(r.subs) + "</span></div>" +
+      '<div class="kv kv-tgt"><span class="kv-k">목표</span><span class="tgts">' + tgts + "</span></div>" +
+      "</section>";
+  }
+
+  /* ── 파티 표 ── */
+  function partyBlock(c, tier, showTag) {
+    var p = c.party[tier];
+    var cells = p.m.map(function (nm, i) {
+      return '<td class="pc' + (i === 0 ? " main" : "") + '"><span class="pc-ic">' + charIcon(nm) + "</span>" +
+        '<span class="pc-nm">' + esc(nm) + "</span></td>";
+    }).join("");
+    return '<section class="sec">' + secHead("▣", "파티", showTag ? TIER_LABEL[tier] : "") +
+      '<table class="tbl party-tbl"><tbody><tr>' + cells + "</tr></tbody></table>" +
+      '<p class="note">' + esc(p.note) + "</p></section>";
+  }
+
+  /* ── 3단계 비교 표 ── */
+  function tierCellLc(c, t) {
+    var x = c.lc[t];
+    return '<div class="cc-lc">' + iconHtml("l", x.n) + "<span><b>" + esc(x.n) + "</b>" +
+      '<i class="dim">' + esc(x.r) + " · " + esc(x.s) + "</i></span></div>";
+  }
+  function tierCellRel(c, t) {
+    var r = c.rel[t];
+    return '<div class="cc-set"><span class="cc-ic">' + setIcons(r.set) + "</span><span>" + esc(r.set.replace(/\s*\+\s*/g, " + ")) + "</span></div>" +
+      '<div class="cc-set"><span class="cc-ic">' + setIcons(r.planar) + "</span><span>" + esc(r.planar) + "</span></div>";
+  }
+  function tierCellMain(c, t) {
+    return '<div class="cc-main">' + c.rel[t].main.map(function (m, i) {
+      return '<span><i class="dim">' + SLOT[i] + "</i>" + esc(m) + "</span>";
+    }).join("") + "</div>";
+  }
+  function tierCellParty(c, t) {
+    return '<div class="cc-party">' + c.party[t].m.map(function (nm, i) {
+      return '<span class="cp' + (i === 0 ? " main" : "") + '" title="' + esc(nm) + '">' +
+        charIcon(nm, "i-party") + '<i>' + esc(nm) + "</i></span>";
+    }).join("") + "</div>";
+  }
+  function tierCellsTgt(c, t) {
+    return c.rel[t].tgt.map(function (x) { return '<span class="t">' + esc(x) + "</span>"; }).join("");
+  }
+
+  function compareTable(c) {
+    return '<section class="sec sec-cmp">' + secHead("≣", "3단계 비교", "가성비 · 준종결 · 종결") +
+      '<div class="cmp-scroll"><table class="tbl cmp-tbl"><thead><tr><th class="cmp-k"></th>' +
+      TIERS.map(function (t) { return "<th>" + tag(t, true) + "</th>"; }).join("") +
+      "</tr></thead><tbody>" +
+      "<tr><th class=\"cmp-k\">광추</th>" + TIERS.map(function (t) { return "<td>" + tierCellLc(c, t) + "</td>"; }).join("") + "</tr>" +
+      "<tr><th class=\"cmp-k\">터널 유물</th>" + TIERS.map(function (t) { return "<td>" + tierCellRel(c, t) + "</td>"; }).join("") + "</tr>" +
+      "<tr><th class=\"cmp-k\">주옵션</th>" + TIERS.map(function (t) { return "<td>" + tierCellMain(c, t) + "</td>"; }).join("") + "</tr>" +
+      "<tr><th class=\"cmp-k\">부옵션</th>" + TIERS.map(function (t) { return "<td class=\"cc-sub\">" + esc(c.rel[t].subs) + "</td>"; }).join("") + "</tr>" +
+      "<tr><th class=\"cmp-k\">목표 스탯</th>" + TIERS.map(function (t) { return "<td><div class=\"tgts\">" + tierCellsTgt(c, t) + "</div></td>"; }).join("") + "</tr>" +
+      "<tr><th class=\"cmp-k\">파티</th>" + TIERS.map(function (t) { return "<td>" + tierCellParty(c, t) + "</td>"; }).join("") + "</tr>" +
+      "</tbody></table></div>" +
+      "</section>";
   }
 
   function renderBody() {
@@ -167,17 +324,12 @@
     if (!c) return;
     if (state.compare) {
       body.classList.add("compare");
-      body.innerHTML = TIERS.map(function (t) {
-        return '<div class="col">' +
-          '<div class="tier-head"><span class="tag ' + t + '">' + TIER_LABEL[t] + "</span></div>" +
-          partyBlock(c, t) + lcBlock(c, t) + relBlock(c, t) +
-          "</div>";
-      }).join("");
+      body.innerHTML = eidoBlock(c) + compareTable(c);
       $$("#mTiers button").forEach(function (x) { x.classList.remove("on"); });
     } else {
       body.classList.remove("compare");
       var t = state.tier;
-      body.innerHTML = partyBlock(c, t) + lcBlock(c, t) + relBlock(c, t);
+      body.innerHTML = eidoBlock(c) + lcBlock(c, t, true) + relBlock(c, t, true) + partyBlock(c, t, true);
       $$("#mTiers button").forEach(function (x) { x.classList.toggle("on", x.dataset.tier === t); });
     }
     $("#mTiers").style.opacity = state.compare ? ".45" : "1";
@@ -191,14 +343,16 @@
     state.compare = state.view === "all";
     $("#mCompare").checked = state.compare;
     $("#mName").textContent = c.nm;
+    var av = $("#mAvatar");
+    if (av) av.innerHTML = charIcon(c.nm, "i-hero");
     $("#mBadges").innerHTML = badge(c);
     $("#mLine").textContent = c.line;
     $("#mHead").style.setProperty("--elc", EL_COLOR[c.el] || "#fff");
     $("#mHead").style.background = "radial-gradient(120% 100% at 0% 0%," +
       hexA(EL_COLOR[c.el], 0.22) + " 0%,transparent 62%)";
-    $("#mTip").innerHTML = "<b>운용 팁</b>" + c.tip;
+    $("#mTip").innerHTML = "<b>운용 팁</b>" + esc(c.tip);
     var nt = $("#mNotice");
-    if (c.notice) { nt.innerHTML = '<b>' + (c.up || "출시 전") + ' · 예상 세팅</b>' + c.notice; nt.hidden = false; }
+    if (c.notice) { nt.innerHTML = "<b>" + esc(c.up || "출시 전") + " · 예상 세팅</b>" + esc(c.notice); nt.hidden = false; }
     else { nt.hidden = true; nt.innerHTML = ""; }
     $$("#mTiers button").forEach(function (x) {
       x.classList.toggle("on", x.dataset.tier === state.tier);
