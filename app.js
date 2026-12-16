@@ -8,11 +8,13 @@
     "바람": "#4fe0b0", "양자": "#7b6bff", "허수": "#f4d96b"
   };
   var EL_ORDER = ["물리", "화염", "얼음", "번개", "바람", "양자", "허수"];
-  var PATH_ORDER = ["파멸", "수렵", "지식", "화합", "공허", "보존", "풍요", "기억"];
+  var PATH_ORDER = ["파멸", "수렵", "지식", "화합", "공허", "보존", "풍요", "기억", "환락", "종말"];
   var TIER_LABEL = { low: "가성비", mid: "준종결", top: "종결" };
   var TIERS = ["low", "mid", "top"];
 
-  var state = { q: "", el: null, path: null, view: "tier", open: null, tier: "top", compare: false };
+  var state = { q: "", el: null, path: null, st: null, view: "tier", open: null, tier: "top", compare: false };
+
+  function isUp(c) { return !!c.up; }
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -38,6 +40,13 @@
     });
     pathBox.innerHTML = pHtml;
 
+    var stBox = $("#statusFilter");
+    stBox.dataset.label = "구분";
+    stBox.innerHTML = '<button class="chip on" data-st="" type="button">전체</button>' +
+      '<button class="chip" data-st="rel" type="button">출시</button>' +
+      '<button class="chip" data-st="up" type="button">출시 예정 <b>' +
+      CHARS.filter(isUp).length + "</b></button>";
+
     elBox.addEventListener("click", function (e) {
       var b = e.target.closest(".chip"); if (!b) return;
       state.el = b.dataset.el || null;
@@ -50,6 +59,12 @@
       $$(".chip", pathBox).forEach(function (x) { x.classList.toggle("on", x === b); });
       render();
     });
+    stBox.addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.st = b.dataset.st || null;
+      $$(".chip", stBox).forEach(function (x) { x.classList.toggle("on", x === b); });
+      render();
+    });
   }
 
   /* ── 카드 ── */
@@ -58,8 +73,10 @@
     return CHARS.filter(function (c) {
       if (state.el && c.el !== state.el) return false;
       if (state.path && c.path !== state.path) return false;
+      if (state.st === "up" && !isUp(c)) return false;
+      if (state.st === "rel" && isUp(c)) return false;
       if (!q) return true;
-      return (c.nm + " " + c.role + " " + c.el + " " + c.path + " " + c.id).toLowerCase().indexOf(q) >= 0;
+      return (c.nm + " " + c.role + " " + c.el + " " + c.path + " " + c.id + " " + (c.ver || "") + " " + (c.up || "")).toLowerCase().indexOf(q) >= 0;
     });
   }
 
@@ -67,8 +84,10 @@
 
   function cardHtml(c, i) {
     var col = EL_COLOR[c.el] || "#fff";
-    return '<button class="card" type="button" data-id="' + c.id + '" style="--elc:' + col + ';animation-delay:' + Math.min(i * 22, 260) + 'ms">' +
-      '<div class="card-top"><h3>' + c.nm + ' <span class="rar">' + stars(c.rar) + "</span></h3></div>" +
+    return '<button class="card' + (isUp(c) ? " is-up" : "") + '" type="button" data-id="' + c.id + '" style="--elc:' + col + ';animation-delay:' + Math.min(i * 22, 260) + 'ms">' +
+      (isUp(c) ? '<span class="up-flag">' + c.up + "</span>" : "") +
+      '<div class="card-top"><h3>' + c.nm + ' <span class="rar">' + stars(c.rar) + "</span></h3>" +
+      (c.ver ? '<span class="ver">' + c.ver + "</span>" : "") + "</div>" +
       '<div class="badges"><span class="badge el"><span class="dot"></span>' + c.el + "</span>" +
       '<span class="badge">' + c.path + "</span></div>" +
       '<p class="line">' + c.line + "</p>" +
@@ -93,7 +112,9 @@
     return '<span class="badge el" style="--elc:' + col + '"><span class="dot"></span>' + c.el + "</span>" +
       '<span class="badge">' + c.path + "</span>" +
       '<span class="badge">' + c.role + "</span>" +
-      '<span class="badge">' + stars(c.rar) + "</span>";
+      '<span class="badge">' + stars(c.rar) + "</span>" +
+      (c.ver ? '<span class="badge ver-badge">' + c.ver + "</span>" : "") +
+      (isUp(c) ? '<span class="badge up-badge">출시 전 (예상 세팅)</span>' : "");
   }
 
   function findChar(id) {
@@ -176,6 +197,9 @@
     $("#mHead").style.background = "radial-gradient(120% 100% at 0% 0%," +
       hexA(EL_COLOR[c.el], 0.22) + " 0%,transparent 62%)";
     $("#mTip").innerHTML = "<b>운용 팁</b>" + c.tip;
+    var nt = $("#mNotice");
+    if (c.notice) { nt.innerHTML = '<b>' + (c.up || "출시 전") + ' · 예상 세팅</b>' + c.notice; nt.hidden = false; }
+    else { nt.hidden = true; nt.innerHTML = ""; }
     $$("#mTiers button").forEach(function (x) {
       x.classList.toggle("on", x.dataset.tier === state.tier);
     });
@@ -208,10 +232,11 @@
   function bind() {
     $("#q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
     $("#resetBtn").addEventListener("click", function () {
-      state.q = ""; state.el = null; state.path = null;
+      state.q = ""; state.el = null; state.path = null; state.st = null;
       $("#q").value = "";
       $$("#elFilter .chip").forEach(function (x) { x.classList.toggle("on", !x.dataset.el); });
       $$("#pathFilter .chip").forEach(function (x) { x.classList.toggle("on", !x.dataset.path); });
+      $$("#statusFilter .chip").forEach(function (x) { x.classList.toggle("on", !x.dataset.st); });
       render(); $("#q").focus();
     });
     $$(".vt").forEach(function (b) {
@@ -258,7 +283,8 @@
     }
     buildFilters();
     bind();
-    $("#metaCount").textContent = CHARS.length + "명 수록";
+    $("#metaCount").textContent = CHARS.length + "명 수록" +
+      (CHARS.some(isUp) ? " (출시 예정 " + CHARS.filter(isUp).length + ")" : "");
     render();
     var id = location.hash.replace("#", "");
     if (id) openDetail(id);
