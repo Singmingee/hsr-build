@@ -316,8 +316,9 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
   .modal-panel{width:100%;max-height:94vh;border-radius:20px 20px 0 0}
   .m-head{padding:2px 18px 14px;margin-top:-32px}
   .m-title h2{font-size:1.32rem}
-  .m-controls{padding:10px 52px 10px 18px;gap:8px}
-  .seg{flex:1;justify-content:space-between}
+  .m-controls{padding:10px 18px;gap:6px}
+  .seg{flex:1 1 100%;justify-content:space-between}
+  .switch{margin-left:auto}
   .seg button{padding:8px 10px;font-size:.8rem;flex:1}
   .m-body{padding:16px 18px 4px}
   .m-tip{margin:0 18px 20px}
