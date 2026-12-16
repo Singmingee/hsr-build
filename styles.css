@@ -445,9 +445,9 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
 /* 3단계 비교 표 */
 .sec-cmp .cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cmp-tbl{table-layout:fixed;min-width:0}
-.cmp-tbl th,.cmp-tbl td{padding:8px 7px;font-size:.74rem;vertical-align:top}
+.cmp-tbl th,.cmp-tbl td{padding:8px 7px;font-size:.74rem;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
 .cmp-tbl thead th{text-align:center;font-size:.68rem}
-.cmp-tbl .cmp-k{width:56px;font-size:.68rem;font-weight:800;color:var(--txt-mute);
+.cmp-tbl .cmp-k{width:70px;font-size:.68rem;font-weight:800;color:var(--txt-mute);word-break:keep-all;line-height:1.3;
   background:rgba(255,255,255,.02);position:sticky;left:0;z-index:1}
 .cmp-tbl tbody .cmp-k{color:var(--txt-dim)}
 .cmp-tbl thead .cmp-k{background:rgba(255,255,255,.04)}
@@ -456,11 +456,11 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
 .cc-lc b{display:block;font-size:.74rem;line-height:1.35;font-weight:700}
 .cc-lc .dim{display:block;font-size:.66rem;font-style:normal;color:var(--txt-mute);margin-top:2px}
 .cc-set{display:flex;align-items:flex-start;gap:4px;margin-bottom:5px}
-.cc-set span:last-child{font-size:.7rem;line-height:1.4;color:var(--txt-dim)}
+.cc-set span:last-child{font-size:.7rem;line-height:1.4;color:var(--txt-dim);word-break:keep-all}
 .cc-ic{display:flex;flex:0 0 auto}
 .cc-ic .ic,.cc-ic .ic-fb{width:20px;height:20px;border-radius:5px!important}
 .cc-main{display:flex;flex-direction:column;gap:3px}
-.cc-main span{font-size:.7rem;line-height:1.35;color:var(--txt)}
+.cc-main span{font-size:.7rem;line-height:1.35;color:var(--txt);word-break:keep-all}
 .cc-main .dim{font-size:.62rem;color:var(--txt-mute);margin-right:3px;font-style:normal}
 .cc-sub{font-size:.7rem!important;line-height:1.45;color:var(--txt-dim)}
 .cc-party{display:flex;flex-direction:column;gap:4px}
@@ -484,15 +484,16 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
   .tbl .c-ico .ic,.tbl .c-ico .ic-fb{width:32px;height:32px}
   .tbl .c-rank{width:62px}
   .tbl .c-name small{font-size:.72rem}
-  .rel-tbl .c-k{width:74px;font-size:.7rem}
+  .rel-tbl .c-k{width:84px;font-size:.7rem;word-break:keep-all}
   .main-tbl td{font-size:.72rem;padding:7px 3px}
   .main-tbl th{font-size:.66rem;padding:6px 3px}
   .kv{grid-template-columns:50px 1fr;padding:8px 12px;font-size:.74rem}
   .sec .note{padding:0 12px 12px;font-size:.75rem}
   .i-ava{width:44px;height:44px;border-radius:10px!important}
   .i-hero{width:50px;height:50px;border-radius:12px!important}
-  .cmp-tbl .cmp-k{width:44px;font-size:.62rem}
-  .cmp-tbl th,.cmp-tbl td{padding:7px 5px;font-size:.7rem}
+  .cmp-tbl .cmp-k{width:46px;font-size:.62rem}
+  .cmp-tbl thead th .tag{font-size:.6rem;padding:3px 7px}
+  .cmp-tbl th,.cmp-tbl td{padding:6px 4px;font-size:.7rem}
   .cc-lc .ic,.cc-lc .ic-fb{width:26px;height:26px}
   .cc-lc b{font-size:.7rem}
   .cc-set span:last-child{font-size:.66rem}
