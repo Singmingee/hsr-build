@@ -220,7 +220,7 @@
     }).join("");
 
     var tbl = rows
-      ? '<table class="tbl eido-tbl"><thead><tr><th>돌파</th><th>효과 · 의미</th><th class="c-st">체감</th></tr></thead><tbody>' + rows + "</tbody></table>"
+      '<tr><th class="c-pt">돌파</th><th>효과 · 의미</th><th class="c-st">체감</th></tr></thead><tbody>' + rows + "</tbody></table>"
       : '<p class="none-note">출시 후 성혼 효과가 공개되면 이 표에 1·2·6돌 효율을 채웁니다.</p>';
 
     return '<section class="sec">' + secHead("◆", "돌파 · 전광 효율", e.src === "미공개" ? "출시 전" : "가성비 → 어디까지") +
@@ -254,8 +254,8 @@
     var tgts = r.tgt.map(function (t) { return '<span class="t">' + esc(t) + "</span>"; }).join("");
     return '<section class="sec">' + secHead("✦", "유물 · 장신구", showTag ? TIER_LABEL[tier] : "") +
       '<table class="tbl rel-tbl"><tbody>' +
-      '<tr><th class="c-k">터널 유물</th><td class="c-set">' + setIcons(r.set) + "<span>" + esc(r.set) + "</span></td></tr>" +
-      '<tr><th class="c-k">차원 장신구</th><td class="c-set">' + setIcons(r.planar) + "<span>" + esc(r.planar) + "</span></td></tr>" +
+      '<tr><th class="c-k">터널 유물</th><td><span class="set-cell">' + setIcons(r.set) + "<span>" + esc(r.set) + "</span></span></td></tr>" +
+      '<tr><th class="c-k">차원 장신구</th><td><span class="set-cell">' + setIcons(r.planar) + "<span>" + esc(r.planar) + "</span></span></td></tr>" +
       "</tbody></table>" +
       '<div class="tbl-cap">주옵션</div>' +
       '<table class="tbl main-tbl"><thead><tr><th>몸통</th><th>다리</th><th>구체</th><th>매듭</th></tr></thead>' +
@@ -269,8 +269,8 @@
   function partyBlock(c, tier, showTag) {
     var p = c.party[tier];
     var cells = p.m.map(function (nm, i) {
-      return '<td class="pc' + (i === 0 ? " main" : "") + '"><span class="pc-ic">' + charIcon(nm) + "</span>" +
-        '<span class="pc-nm">' + esc(nm) + "</span></td>";
+      return '<td class="pcell' + (i === 0 ? " main" : "") + '"><span class="pc"><span class="pc-ic">' + charIcon(nm) + "</span>" +
+        '<span class="pc-nm">' + esc(nm) + "</span></span></td>";
     }).join("");
     return '<section class="sec">' + secHead("▣", "파티", showTag ? TIER_LABEL[tier] : "") +
       '<table class="tbl party-tbl"><tbody><tr>' + cells + "</tr></tbody></table>" +

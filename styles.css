@@ -410,8 +410,8 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
 /* 유물 표 */
 .rel-tbl .c-k{width:96px;font-size:.74rem;font-weight:700;color:var(--txt-mute);
   background:rgba(255,255,255,.02)}
-.rel-tbl .c-set{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rel-tbl .c-set span:last-child{font-weight:600}
+.set-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.set-cell span:last-child{font-weight:600}
 .tbl-cap{padding:12px 15px 6px;font-size:.7rem;font-weight:800;letter-spacing:.05em;color:var(--txt-mute)}
 .main-tbl thead th{padding:6px 8px}
 .main-tbl td{padding:8px;font-size:.78rem;color:var(--txt)}
@@ -429,16 +429,16 @@ h1 .thin{font-weight:500;color:var(--txt-dim)}
 .party-tbl td{text-align:center;padding:11px 4px;border-bottom:0;border-right:1px solid rgba(255,255,255,.05)}
 .party-tbl td:last-child{border-right:0}
 .pc{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pcell.main .pc-nm{color:var(--gold);font-weight:700}
+.pcell.main .pc-ic .ic,.pcell.main .pc-ic .ic-fb{border-color:rgba(233,201,119,.55)}
 .pc .pc-ic .ic,.pc .pc-ic .ic-fb{width:40px;height:40px;border-radius:10px!important}
 .pc-nm{font-size:.74rem;line-height:1.35;color:var(--txt-dim);word-break:keep-all}
-.pc.main .pc-nm{color:var(--gold);font-weight:700}
-.pc.main .pc-ic .ic,.pc.main .pc-ic .ic-fb{border-color:rgba(233,201,119,.55)}
 .sec .note{margin:0;padding:2px 15px 14px;font-size:.79rem}
 
 /* 별점 */
 .stars-mini i{font-style:normal;font-size:.7rem;color:rgba(255,255,255,.18)}
 .stars-mini i.on{color:var(--gold)}
-.tbl .c-pt{width:52px;white-space:nowrap}
+.tbl .c-pt{width:56px;white-space:nowrap}
 .tbl .c-pt b{font-size:.8rem;color:var(--gold)}
 .tbl .c-st{width:60px;text-align:right;white-space:nowrap}
 
